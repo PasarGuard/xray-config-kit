@@ -33,7 +33,7 @@ const outbound = (streamSettings: StreamSettings) => createDefaultOutbound({
 
 describe("XDrive validation", () => {
   it("exports XDrive services, Xray defaults and caps", () => {
-    expect(XDRIVE_SERVICES).toEqual(["local", "Google Drive", "google-drive", "template"]);
+    expect(XDRIVE_SERVICES).toEqual(["local", "Google Drive", "google-drive", "template", "s3"]);
     expect(XDRIVE_DEFAULTS).toEqual({ segmentBytes: 524288, flushIntervalMs: 20, pollIntervalMs: 50, maxPollIntervalMs: 500, sessionTtlSeconds: 300, concurrency: 8, eagerWindowMs: 2000, holeTimeoutMs: 30000 });
     expect(XDRIVE_LIMITS).toEqual({ segmentBytes: 16777216, concurrency: 64 });
   });
@@ -44,7 +44,7 @@ describe("XDrive validation", () => {
     expect(codes(validateInboundDraft(inbound({ service: "Dropbox" })))).toEqual(["error XCK_SEMANTIC_XDRIVE_SERVICE /transport/service"]);
     expect(codes(validateInboundDraft(inbound({ service: "" })))).toEqual(["error XCK_SEMANTIC_XDRIVE_SERVICE /transport/service"]);
     expect(validateInboundDraft(inbound({ service: "Dropbox" })).find((issue) => issue.code === "XCK_SEMANTIC_XDRIVE_SERVICE")?.message)
-      .toBe('XDrive service must be "local", "Google Drive", "google-drive", or "template".');
+      .toBe('XDrive service must be "local", "Google Drive", "google-drive", "template", or "s3".');
   });
 
   it("requires remoteFolder for local and both Google Drive spellings", () => {
@@ -197,5 +197,83 @@ describe("XDrive validation", () => {
     expect(old.issues.map((issue) => `${issue.code} ${issue.path}`)).toContain("XCK_COMPAT_FEATURE_UNSUPPORTED /inbounds/1/transport/type");
     const reality = { ...inbound({}), security: { type: "reality", serverNames: ["example.com"], privateKey: "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA", shortIds: ["a1b2c3d4"], target: "example.com:443" } } as Inbound;
     expect(validateInboundDraft(reality).map((issue) => issue.code)).toContain("XCK_COMPAT_REALITY_TRANSPORT");
+  });
+
+  describe("XDrive S3 validation", () => {
+    const validS3 = {
+      service: "s3",
+      remoteFolder: "xray-drive",
+      secrets: ["AKIAIOSFODNN7EXAMPLE", "wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY"],
+      s3: {
+        endpoint: "https://s3.us-east-1.amazonaws.com",
+        region: "us-east-1",
+        bucket: "my-bucket",
+        pathStyle: true
+      }
+    };
+
+    it("accepts a valid S3 XDrive stream", () => {
+      expect(codes(validateInboundDraft(inbound(validS3)))).toEqual([]);
+      expect(codes(validateInboundDraft(inbound({
+        ...validS3,
+        secrets: ["AKIAIOSFODNN7EXAMPLE", "wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY", "session-token"],
+        s3: { ...validS3.s3, pathStyle: false }
+      })))).toEqual([]);
+    });
+
+    it("requires an s3 object for the s3 service", () => {
+      expect(codes(validateInboundDraft(inbound({ service: "s3", remoteFolder: "xray-drive", secrets: validS3.secrets }))))
+        .toEqual(["error XCK_SEMANTIC_XDRIVE_S3_REQUIRED /transport/s3"]);
+    });
+
+    it("validates the S3 endpoint URL", () => {
+      expect(codes(validateInboundDraft(inbound({ ...validS3, s3: { ...validS3.s3, endpoint: "not-a-url" } }))))
+        .toEqual(["error XCK_SEMANTIC_XDRIVE_S3_ENDPOINT /transport/s3/endpoint"]);
+      expect(codes(validateInboundDraft(inbound({ ...validS3, s3: { ...validS3.s3, endpoint: "ftp://example.com" } }))))
+        .toEqual(["error XCK_SEMANTIC_XDRIVE_S3_ENDPOINT /transport/s3/endpoint"]);
+      expect(codes(validateInboundDraft(inbound({ ...validS3, s3: { ...validS3.s3, endpoint: "https://user:pass@s3.amazonaws.com" } }))))
+        .toEqual(["error XCK_SEMANTIC_XDRIVE_S3_ENDPOINT /transport/s3/endpoint"]);
+    });
+
+    it("validates the S3 region", () => {
+      expect(codes(validateInboundDraft(inbound({ ...validS3, s3: { ...validS3.s3, region: "" } }))))
+        .toEqual(["error XCK_SEMANTIC_XDRIVE_S3_REGION /transport/s3/region"]);
+      expect(codes(validateInboundDraft(inbound({ ...validS3, s3: { ...validS3.s3, region: "us/east/1" } }))))
+        .toEqual(["error XCK_SEMANTIC_XDRIVE_S3_REGION /transport/s3/region"]);
+    });
+
+    it("validates the S3 bucket and virtual-hosted constraints", () => {
+      expect(codes(validateInboundDraft(inbound({ ...validS3, s3: { ...validS3.s3, bucket: "bad/bucket" } }))))
+        .toEqual(["error XCK_SEMANTIC_XDRIVE_S3_BUCKET /transport/s3/bucket"]);
+      expect(codes(validateInboundDraft(inbound({
+        ...validS3,
+        s3: { ...validS3.s3, endpoint: "https://127.0.0.1:9000", pathStyle: false }
+      })))).toEqual(["error XCK_SEMANTIC_XDRIVE_S3_VIRTUAL_HOST_ENDPOINT /transport/s3/pathStyle"]);
+      expect(codes(validateInboundDraft(inbound({
+        ...validS3,
+        s3: { ...validS3.s3, bucket: "My_Bucket", pathStyle: false }
+      })))).toEqual(["error XCK_SEMANTIC_XDRIVE_S3_VIRTUAL_HOST_BUCKET /transport/s3/bucket"]);
+    });
+
+    it("validates remoteFolder for S3", () => {
+      expect(codes(validateInboundDraft(inbound({ ...validS3, remoteFolder: "" }))))
+        .toEqual(["error XCK_SEMANTIC_XDRIVE_S3_REMOTE_FOLDER /transport/remoteFolder"]);
+      expect(codes(validateInboundDraft(inbound({ ...validS3, remoteFolder: "/absolute" }))))
+        .toEqual(["error XCK_SEMANTIC_XDRIVE_S3_REMOTE_FOLDER /transport/remoteFolder"]);
+      expect(codes(validateInboundDraft(inbound({ ...validS3, remoteFolder: "../outside" }))))
+        .toEqual(["error XCK_SEMANTIC_XDRIVE_S3_REMOTE_FOLDER /transport/remoteFolder"]);
+    });
+
+    it("validates secrets for S3", () => {
+      expect(codes(validateInboundDraft(inbound({ ...validS3, secrets: ["only-one"] }))))
+        .toEqual(["error XCK_SEMANTIC_XDRIVE_S3_SECRETS /transport/secrets"]);
+      expect(codes(validateInboundDraft(inbound({ ...validS3, secrets: ["key/with/slash", "secret"] }))))
+        .toEqual(["error XCK_SEMANTIC_XDRIVE_S3_ACCESS_KEY_INVALID /transport/secrets/0"]);
+    });
+
+    it("rejects S3 service on older releases that do not support it", () => {
+      expect(codes(validateInboundDraft(inbound(validS3), { xrayVersion: "26.10.21" })))
+        .toEqual(["error XCK_SEMANTIC_XDRIVE_S3_UNSUPPORTED /transport/service"]);
+    });
   });
 });

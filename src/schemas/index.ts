@@ -67,6 +67,7 @@ export {
   websocketTransportSchema,
   wireGuardInboundSchema,
   wireGuardPeerSchema,
+  xdriveS3Schema,
   xdriveTransportSchema,
   xhttpExtraSchema,
   xhttpTransportSchema

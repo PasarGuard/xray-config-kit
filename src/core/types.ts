@@ -256,6 +256,7 @@ export type XHttpExtra = {
   readonly uplinkDataKey?: string;
   readonly uplinkChunkSize?: IntRange;
   readonly noGRPCHeader?: boolean;
+  readonly h2Params?: JsonObject;
   readonly xmux?: Record<string, JsonValue>;
   readonly unknown?: Record<string, JsonValue>;
 };
@@ -346,9 +347,16 @@ export type HysteriaTransport = {
   readonly udpmasks?: HysteriaUdpMask[];
 };
 
+export type XDriveS3 = {
+  readonly endpoint?: string;
+  readonly region?: string;
+  readonly bucket?: string;
+  readonly pathStyle?: boolean;
+};
+
 export type XDriveTransport = {
   readonly type: "xdrive";
-  /** One of XDRIVE_SERVICES: "local", "Google Drive" (or its newer spelling "google-drive"), "template" (checked semantically). */
+  /** One of XDRIVE_SERVICES: "local", "Google Drive" (or its newer spelling "google-drive"), "template", "s3" (checked semantically). */
   readonly service: string;
   readonly remoteFolder?: string;
   readonly secrets?: string[];
@@ -361,6 +369,7 @@ export type XDriveTransport = {
   readonly eagerWindowMs?: number;
   readonly holeTimeoutMs?: number;
   readonly template?: JsonObject;
+  readonly s3?: XDriveS3;
   /** Xray XmuxConfig, kept as raw JSON like XHTTP's `extra.xmux`. Servers and clients both read it. */
   readonly xmux?: Record<string, JsonValue>;
 };
@@ -566,6 +575,8 @@ export type TunInbound = {
   readonly userLevel?: number;
   readonly autoSystemRoutingTable?: string[];
   readonly autoOutboundsInterface?: string;
+  readonly autoSystemDnsToGateway?: boolean;
+  readonly autoSystemWfpBlockLeak?: string[];
   readonly raw?: RawPatch[];
 };
 

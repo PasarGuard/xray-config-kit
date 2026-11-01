@@ -16,6 +16,7 @@ export default {
     "v26.9.8",
     "v26.9.30",
     "v26.10.17",
+    "v26.10.21",
     "latest"
   ],
   withdrawnReleases: [

@@ -49,6 +49,20 @@ describe("XDrive transport model", () => {
     expect(built.config.inbounds).toEqual(raw.inbounds);
   });
 
+  it("round-trips the XDrive s3 service with nested s3 settings", () => {
+    const s3 = {
+      endpoint: "https://s3.us-east-1.amazonaws.com",
+      region: "us-east-1",
+      bucket: "my-bucket",
+      pathStyle: true
+    };
+    const s3Secrets = ["AKIAIOSFODNN7EXAMPLE", "wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY"];
+    const raw = { inbounds: [vlessInbound({ network: "xdrive", security: "tls", tlsSettings: { serverName: "s3.us-east-1.amazonaws.com" }, xdriveSettings: { service: "s3", remoteFolder: "xray", secrets: s3Secrets, s3 } })] };
+    const { imported, built } = rebuildWithoutSource(raw);
+    expect(imported.profile.inbounds[0]).toMatchObject({ transport: { type: "xdrive", service: "s3", remoteFolder: "xray", secrets: s3Secrets, s3 } });
+    expect(built.config.inbounds).toEqual(raw.inbounds);
+  });
+
   it("keeps streamSettings.method when an imported XDrive inbound is edited", () => {
     const raw = { inbounds: [vlessInbound({ method: "xdrive", security: "none", xdriveSettings: { service: "local", remoteFolder: "/var/lib/xray/xdrive" } })] };
     expect(importXrayConfig(raw).profile.inbounds[0]).toMatchObject({ transport: { type: "xdrive", service: "local" } });

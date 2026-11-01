@@ -246,6 +246,7 @@ export const xhttpExtraSchema = z.object({
   uplinkDataKey: z.string().optional(),
   uplinkChunkSize: intRangeSchema.optional(),
   noGRPCHeader: z.boolean().optional(),
+  h2Params: jsonObjectSchema.optional(),
   xmux: xmuxSchema.optional(),
   unknown: z.record(jsonValueSchema).optional()
 }).strict();
@@ -336,6 +337,13 @@ export const hysteriaTransportSchema = z.object({
   udpmasks: z.array(hysteriaUdpMaskSchema).optional()
 }).strict();
 
+export const xdriveS3Schema = z.object({
+  endpoint: z.string().optional(),
+  region: z.string().optional(),
+  bucket: z.string().optional(),
+  pathStyle: z.boolean().optional()
+}).strict();
+
 export const xdriveTransportSchema = z.object({
   type: z.literal("xdrive"),
   service: z.string(),
@@ -350,6 +358,7 @@ export const xdriveTransportSchema = z.object({
   eagerWindowMs: z.number().int().min(0).max(4294967295).optional(),
   holeTimeoutMs: z.number().int().min(0).max(4294967295).optional(),
   template: jsonObjectSchema.optional(),
+  s3: xdriveS3Schema.optional(),
   xmux: xmuxSchema.optional()
 }).strict();
 
@@ -581,6 +590,8 @@ export const tunInboundSchema = z.object({
   userLevel: z.number().int().min(0).optional(),
   autoSystemRoutingTable: z.array(z.string()).optional(),
   autoOutboundsInterface: z.string().optional(),
+  autoSystemDnsToGateway: z.boolean().optional(),
+  autoSystemWfpBlockLeak: z.array(z.string()).optional(),
   raw: z.array(rawPatchSchema).optional()
 }).strict();
 

@@ -48,6 +48,9 @@ const beforeFilterIt = maskLoaders.length > 0 && !hasFinalmaskFilter ? it : it.s
 const xdriveH3It = hasXDriveXmux ? it : it.skip;
 // The release with MASQUE xmux but without XDrive xmux knows "google-drive" but not the h3 rules.
 const xdriveBeforeH3It = hasMasqueXmux && hasXDrive && !hasXDriveXmux ? it : it.skip;
+const hasXDriveS3 = binaryRelease?.structs.XDriveConfig?.some((field) => field.json === "s3") === true;
+const xdriveS3It = hasXDriveS3 ? it : it.skip;
+const xdriveBeforeS3It = hasXDrive && !hasXDriveS3 ? it : it.skip;
 
 const key32 = "OEQIJdY9VnmJ78XX_hyUZueFyqvtdmCWY8e4NJ6B-lk";
 const publicKey32 = "0UsWoTj6Ad7JKR_FsQ9p_r05ZXhtRSnWlw53kpwgT34";
@@ -317,6 +320,46 @@ describe("real Xray binary: MASQUE and XDrive", () => {
         await expectBothReject(createProfile({ outbounds: [h3Outbound(encryption, { quicParams: { congestion, brutalUp: "10 mbps" } })] }),
           "XCK_SEMANTIC_XDRIVE_H3_CONGESTION", "brutal is for Hysteria servers");
       }
+    });
+  });
+
+  describe("XDrive S3", () => {
+    const s3Transport = (overrides?: Partial<XDriveTransport>): XDriveTransport => ({
+      type: "xdrive",
+      service: "s3",
+      remoteFolder: "xray-drive",
+      secrets: ["AKIAIOSFODNN7EXAMPLE", "wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY"],
+      s3: {
+        endpoint: "https://s3.us-east-1.amazonaws.com",
+        region: "us-east-1",
+        bucket: "my-bucket",
+        pathStyle: true
+      },
+      ...overrides
+    });
+
+    xdriveS3It("accepts a valid S3 XDrive inbound", async () => {
+      const { decryption } = (await generateVlessEncryption()).x25519;
+      await expectXrayAccepts(buildOrThrow(createProfile({ inbounds: [xdriveInbound(decryption, s3Transport())] })));
+    });
+
+    xdriveS3It("rejects invalid S3 settings exactly like the kit does", async () => {
+      const { decryption } = (await generateVlessEncryption()).x25519;
+      const invalid = s3Transport({ s3: { endpoint: "not-a-url", region: "us-east-1", bucket: "b", pathStyle: true } });
+      const built = buildXrayConfig(createProfile({ inbounds: [xdriveInbound(decryption, invalid)] }), { xrayVersion, mode: "permissive" });
+      expect(built.issues.map((i) => i.code)).toContain("XCK_SEMANTIC_XDRIVE_S3_ENDPOINT");
+      const verdict = await xrayVerdict(built.config);
+      expect(verdict.ok).toBe(false);
+      expect(verdict.output).toContain("S3 endpoint must be an http(s) URL");
+    });
+
+    xdriveBeforeS3It("rejects S3 before Xray added it, and so does the kit", async () => {
+      const { decryption } = (await generateVlessEncryption()).x25519;
+      const built = buildXrayConfig(createProfile({ inbounds: [xdriveInbound(decryption, s3Transport())] }), { xrayVersion, mode: "permissive" });
+      expect(built.issues.map((i) => i.code)).toContain("XCK_SEMANTIC_XDRIVE_S3_UNSUPPORTED");
+      const verdict = await xrayVerdict(built.config);
+      expect(verdict.ok).toBe(false);
+      expect(verdict.output).toContain('unknown "service": "s3"');
     });
   });
 });

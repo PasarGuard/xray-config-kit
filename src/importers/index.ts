@@ -226,6 +226,7 @@ function parseTransport(streamSettings: JsonObject | undefined): Transport | und
         uplinkDataKey: asString(settings.uplinkDataKey),
         uplinkChunkSize: asIntRange(settings.uplinkChunkSize),
         noGRPCHeader: asBoolean(settings.noGRPCHeader),
+        h2Params: isJsonObject(settings.h2Params) ? settings.h2Params : undefined,
         xmux: isJsonObject(settings.xmux) ? settings.xmux as Record<string, JsonValue> : undefined,
         unknown: pickUnknown(settings, [
           "host",
@@ -256,6 +257,7 @@ function parseTransport(streamSettings: JsonObject | undefined): Transport | und
           "uplinkDataKey",
           "uplinkChunkSize",
           "noGRPCHeader",
+          "h2Params",
           "xmux"
         ])
       }
@@ -321,6 +323,7 @@ function parseTransport(streamSettings: JsonObject | undefined): Transport | und
   }
   if (network === "xdrive") {
     const settings = isJsonObject(streamSettings?.xdriveSettings) ? streamSettings.xdriveSettings : {};
+    const s3 = isJsonObject(settings.s3) ? settings.s3 : undefined;
     return {
       type: "xdrive",
       service: asString(settings.service) ?? "",
@@ -335,6 +338,12 @@ function parseTransport(streamSettings: JsonObject | undefined): Transport | und
       eagerWindowMs: asNumber(settings.eagerWindowMs),
       holeTimeoutMs: asNumber(settings.holeTimeoutMs),
       template: isJsonObject(settings.template) ? settings.template : undefined,
+      s3: s3 ? {
+        endpoint: asString(s3.endpoint),
+        region: asString(s3.region),
+        bucket: asString(s3.bucket),
+        pathStyle: typeof s3.pathStyle === "boolean" ? s3.pathStyle : undefined
+      } : undefined,
       xmux: isJsonObject(settings.xmux) ? settings.xmux as Record<string, JsonValue> : undefined
     };
   }
@@ -724,7 +733,9 @@ function parseInbound(raw: JsonObject, index: number, issues: Issue[]): Inbound 
       dns: asStringArray(settings.dns),
       userLevel: asNumber(settings.userLevel),
       autoSystemRoutingTable: asStringArray(settings.autoSystemRoutingTable),
-      autoOutboundsInterface: asString(settings.autoOutboundsInterface)
+      autoOutboundsInterface: asString(settings.autoOutboundsInterface),
+      autoSystemDnsToGateway: typeof settings.autoSystemDnsToGateway === "boolean" ? settings.autoSystemDnsToGateway : undefined,
+      autoSystemWfpBlockLeak: asStringArray(settings.autoSystemWfpBlockLeak)
     };
   }
 

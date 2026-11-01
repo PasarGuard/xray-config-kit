@@ -2,7 +2,7 @@
  * Storage services Xray accepts in xdriveSettings.service. "Google Drive" and "google-drive" are the same service:
  * newer Xray renames it to "google-drive" and still reads "Google Drive", which is the only spelling older releases know.
  */
-export const XDRIVE_SERVICES = ["local", "Google Drive", "google-drive", "template"] as const;
+export const XDRIVE_SERVICES = ["local", "Google Drive", "google-drive", "template", "s3"] as const;
 
 export type XDriveService = (typeof XDRIVE_SERVICES)[number];
 

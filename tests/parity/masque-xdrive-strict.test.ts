@@ -100,6 +100,15 @@ describe("strict MASQUE and XDrive JSON", () => {
       .toEqual(["XCK_XRAY_STRICT_UNKNOWN_FIELD error /inbounds/1/streamSettings/xdriveSettings/xmux"]);
   });
 
+  it("accepts xdriveSettings.s3 only from the release that reads it", () => {
+    const inbound = config.inbounds[1]!;
+    const s3 = { endpoint: "https://s3.us-east-1.amazonaws.com", region: "us-east-1", bucket: "my-bucket", pathStyle: true };
+    const withS3 = { inbounds: [{ ...inbound, streamSettings: { ...inbound.streamSettings, xdriveSettings: { ...inbound.streamSettings.xdriveSettings, s3 } } }] };
+    expect(validateStrictXrayConfig(withS3, { releaseTag: latestGeneratedRelease.tag }).issues).toEqual([]);
+    expect(summary(validateStrictXrayConfig(withS3, { releaseTag: "v26.10.21" }).issues))
+      .toEqual(["XCK_XRAY_STRICT_UNKNOWN_FIELD error /inbounds/1/streamSettings/xdriveSettings/s3"]);
+  });
+
   it("still rejects other unknown MASQUE server settings", () => {
     const inbound = { ...config.inbounds[0]!, settings: { ...config.inbounds[0]!.settings, pool: [] } };
     const result = validateStrictXrayConfig({ inbounds: [inbound] }, { releaseTag: latestGeneratedRelease.tag });

@@ -17,6 +17,8 @@ export type XrayRuleFeatures = {
    * XDrive xmux, so XDriveConfig.xmux marks it.
    */
   readonly xdriveH3: boolean;
+  /** XDriveConfig.s3: XDrive adds the "s3" storage service backend. */
+  readonly xdriveS3: boolean;
   /** The finalmask "filter" mask (tcp and udp). */
   readonly finalmaskFilter: boolean;
 };
@@ -31,7 +33,8 @@ export function hasFinalmaskType(release: XrayParityRelease, type: string): bool
 
 export function xrayRuleFeatures(release: XrayParityRelease): XrayRuleFeatures {
   const xdriveXmux = hasStructField(release, "XDriveConfig", "xmux");
-  return { xdriveXmux, xdriveH3: xdriveXmux, finalmaskFilter: hasFinalmaskType(release, "filter") };
+  const xdriveS3 = hasStructField(release, "XDriveConfig", "s3");
+  return { xdriveXmux, xdriveH3: xdriveXmux, xdriveS3, finalmaskFilter: hasFinalmaskType(release, "filter") };
 }
 
 /**

@@ -450,6 +450,147 @@ export function masqueOutboundIssues(outbound: ProxyOutbound, outboundIndex: num
   return issues;
 }
 
+function validS3Name(name: string): boolean {
+  if (typeof name !== "string" || name.length === 0) return false;
+  for (let i = 0; i < name.length; i += 1) {
+    const code = name.charCodeAt(i);
+    if (code < 0x20 || code === 0x7f || name[i] === "\\") return false;
+  }
+  const parts = name.split("/");
+  for (const part of parts) {
+    if (part === "" || part === "." || part === "..") return false;
+  }
+  return true;
+}
+
+function s3Issues(s3: JsonObject, s3Path: string, parentPath: string, remoteFolder: unknown, secrets: unknown): Issue[] {
+  const issues: Issue[] = [];
+  const endpoint = s3.endpoint;
+  let parsedUrl: URL | undefined;
+
+  if (typeof endpoint !== "string" || endpoint.length === 0) {
+    issues.push(makeIssue({
+      code: "XCK_SEMANTIC_XDRIVE_S3_ENDPOINT",
+      severity: "error",
+      category: "semantic",
+      path: `${s3Path}/endpoint`,
+      message: "S3 endpoint must be an http(s) URL without credentials, query or fragment."
+    }));
+  } else {
+    try {
+      const u = new URL(endpoint);
+      if ((u.protocol !== "https:" && u.protocol !== "http:") || !u.hostname || u.username || u.password || u.search || u.hash) {
+        issues.push(makeIssue({
+          code: "XCK_SEMANTIC_XDRIVE_S3_ENDPOINT",
+          severity: "error",
+          category: "semantic",
+          path: `${s3Path}/endpoint`,
+          message: "S3 endpoint must be an http(s) URL without credentials, query or fragment."
+        }));
+      } else {
+        parsedUrl = u;
+      }
+    } catch {
+      issues.push(makeIssue({
+        code: "XCK_SEMANTIC_XDRIVE_S3_ENDPOINT",
+        severity: "error",
+        category: "semantic",
+        path: `${s3Path}/endpoint`,
+        message: "S3 endpoint must be an http(s) URL without credentials, query or fragment."
+      }));
+    }
+  }
+
+  const region = s3.region;
+  if (typeof region !== "string" || region.length === 0 || headerValueControlPattern.test(region) || /[/, \t]/.test(region)) {
+    issues.push(makeIssue({
+      code: "XCK_SEMANTIC_XDRIVE_S3_REGION",
+      severity: "error",
+      category: "semantic",
+      path: `${s3Path}/region`,
+      message: "Invalid S3 signing region."
+    }));
+  }
+
+  const bucket = typeof s3.bucket === "string" ? s3.bucket : "";
+  if (!validS3Name(bucket) || bucket.includes("/")) {
+    issues.push(makeIssue({
+      code: "XCK_SEMANTIC_XDRIVE_S3_BUCKET",
+      severity: "error",
+      category: "semantic",
+      path: `${s3Path}/bucket`,
+      message: "S3 needs a bucket name without path separators."
+    }));
+  }
+
+  const pathStyle = s3.pathStyle === undefined || s3.pathStyle === null || s3.pathStyle === true;
+  if (!pathStyle) {
+    if (parsedUrl && parseIpAddress(parsedUrl.hostname)) {
+      issues.push(makeIssue({
+        code: "XCK_SEMANTIC_XDRIVE_S3_VIRTUAL_HOST_ENDPOINT",
+        severity: "error",
+        category: "semantic",
+        path: `${s3Path}/pathStyle`,
+        message: "S3 virtual-hosted addressing requires a DNS endpoint."
+      }));
+    }
+    const isDnsBucket = /^[a-z0-9.-]+$/.test(bucket) && !bucket.includes("..") && !bucket.startsWith(".") && !bucket.endsWith(".");
+    if (bucket && !isDnsBucket) {
+      issues.push(makeIssue({
+        code: "XCK_SEMANTIC_XDRIVE_S3_VIRTUAL_HOST_BUCKET",
+        severity: "error",
+        category: "semantic",
+        path: `${s3Path}/bucket`,
+        message: "S3 virtual-hosted addressing requires a DNS-compatible bucket name."
+      }));
+    }
+  }
+
+  const trimmedFolder = typeof remoteFolder === "string" ? remoteFolder.replace(/\/+$/, "") : "";
+  if (!validS3Name(trimmedFolder)) {
+    issues.push(makeIssue({
+      code: "XCK_SEMANTIC_XDRIVE_S3_REMOTE_FOLDER",
+      severity: "error",
+      category: "semantic",
+      path: `${parentPath}/remoteFolder`,
+      message: "S3 remoteFolder must be a nonempty relative prefix without empty, '.' or '..' components."
+    }));
+  }
+
+  if (!Array.isArray(secrets) || secrets.length < 2 || secrets.length > 3 || !isNonBlankString(secrets[0]) || !isNonBlankString(secrets[1]) || (secrets.length === 3 && typeof secrets[2] !== "string")) {
+    issues.push(makeIssue({
+      code: "XCK_SEMANTIC_XDRIVE_S3_SECRETS",
+      severity: "error",
+      category: "semantic",
+      path: `${parentPath}/secrets`,
+      message: "S3 needs AccessKeyID, SecretAccessKey and optionally SessionToken in secrets."
+    }));
+  } else {
+    secrets.forEach((secret, secretIndex) => {
+      if (typeof secret !== "string" || headerValueControlPattern.test(secret)) {
+        issues.push(makeIssue({
+          code: "XCK_SEMANTIC_XDRIVE_S3_SECRET_INVALID",
+          severity: "error",
+          category: "semantic",
+          path: `${parentPath}/secrets/${secretIndex}`,
+          message: "Invalid S3 secret."
+        }));
+      }
+    });
+    if (typeof secrets[0] === "string" && /[/ ,\t]/.test(secrets[0])) {
+      issues.push(makeIssue({
+        code: "XCK_SEMANTIC_XDRIVE_S3_ACCESS_KEY_INVALID",
+        severity: "error",
+        category: "semantic",
+        path: `${parentPath}/secrets/0`,
+        message: "Invalid S3 AccessKeyID."
+      }));
+    }
+  }
+
+  return issues;
+}
+
 /**
  * Checks one XDrive settings object (an inbound `transport` or an outbound `xdriveSettings` block) found at `path`.
  * `selected` is false for a stale block on a stream that runs another transport: Xray's XDriveConfig.Build checks
@@ -500,6 +641,30 @@ export function xdriveSettingsIssues(settings: JsonObject, path: string, selecte
       path: `${path}/template`,
       message: "The template service needs a template object."
     }));
+  }
+
+  if (service === "s3") {
+    if (!features.xdriveS3) {
+      const first = firstAvailableRelease((release) => hasStructField(release, "XDriveConfig", "s3"));
+      issues.push(makeIssue({
+        code: "XCK_SEMANTIC_XDRIVE_S3_UNSUPPORTED",
+        severity: "error",
+        category: "semantic",
+        path: `${path}/service`,
+        message: `The XDrive "s3" service needs ${first ? `Xray ${first.tag} or newer` : "a newer Xray release"}.`,
+        suggestion: "Use another storage service, or run that release or newer on every node that gets this config."
+      }));
+    } else if (!isJsonObject(settings.s3)) {
+      issues.push(makeIssue({
+        code: "XCK_SEMANTIC_XDRIVE_S3_REQUIRED",
+        severity: "error",
+        category: "semantic",
+        path: `${path}/s3`,
+        message: 'The s3 service needs an "s3" object.'
+      }));
+    } else {
+      issues.push(...s3Issues(settings.s3, `${path}/s3`, path, settings.remoteFolder, settings.secrets));
+    }
   }
 
   // Releases without XDrive xmux ignore the key, so the conflict only matters where Xray reads it.

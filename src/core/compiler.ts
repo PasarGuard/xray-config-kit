@@ -82,7 +82,7 @@ function shouldSkipMissingSourceField(parentKey: string | undefined, key: string
 }
 
 const tcpRawSharedFields = new Set(["acceptProxyProtocol", "header"]);
-const xhttpSharedFields = new Set(["host", "path", "mode", "headers", "scMaxBufferedPosts", "scMaxEachPostBytes", "scMinPostsIntervalMs", "scStreamUpServerSecs", "noSSEHeader", "xPaddingBytes", "xPaddingObfsMode", "xPaddingKey", "xPaddingHeader", "xPaddingPlacement", "xPaddingMethod", "uplinkHTTPMethod", "sessionPlacement", "sessionKey", "sessionIDPlacement", "sessionIDKey", "sessionIDTable", "sessionIDLength", "seqPlacement", "seqKey", "uplinkDataPlacement", "uplinkDataKey", "uplinkChunkSize", "noGRPCHeader", "xmux"]);
+const xhttpSharedFields = new Set(["host", "path", "mode", "headers", "scMaxBufferedPosts", "scMaxEachPostBytes", "scMinPostsIntervalMs", "scStreamUpServerSecs", "noSSEHeader", "xPaddingBytes", "xPaddingObfsMode", "xPaddingKey", "xPaddingHeader", "xPaddingPlacement", "xPaddingMethod", "uplinkHTTPMethod", "sessionPlacement", "sessionKey", "sessionIDPlacement", "sessionIDKey", "sessionIDTable", "sessionIDLength", "seqPlacement", "seqKey", "uplinkDataPlacement", "uplinkDataKey", "uplinkChunkSize", "noGRPCHeader", "h2Params", "xmux"]);
 
 const knownSourceFieldsByParent = new Map<string, ReadonlySet<string>>([
   ["__root", new Set(["log", "dns", "routing", "inbounds", "outbounds"])],
@@ -120,6 +120,8 @@ const knownSourceFieldsByParent = new Map<string, ReadonlySet<string>>([
     "dns",
     "autoSystemRoutingTable",
     "autoOutboundsInterface",
+    "autoSystemDnsToGateway",
+    "autoSystemWfpBlockLeak",
     "method",
     "password",
     "level",
@@ -196,7 +198,8 @@ const knownSourceFieldsByParent = new Map<string, ReadonlySet<string>>([
   ["httpupgradeSettings", new Set(["path", "host", "headers", "acceptProxyProtocol"])],
   ["kcpSettings", new Set(["mtu", "tti", "uplinkCapacity", "downlinkCapacity", "cwndMultiplier", "maxSendingWindow"])],
   ["hysteriaSettings", new Set(["version", "auth", "udpIdleTimeout", "masquerade", "udpmasks", "ignoreClientBandwidth"])],
-  ["xdriveSettings", new Set(["remoteFolder", "service", "secrets", "segmentBytes", "flushIntervalMs", "pollIntervalMs", "maxPollIntervalMs", "sessionTtlSeconds", "concurrency", "eagerWindowMs", "holeTimeoutMs", "template", "xmux"])],
+  ["xdriveSettings", new Set(["remoteFolder", "service", "secrets", "segmentBytes", "flushIntervalMs", "pollIntervalMs", "maxPollIntervalMs", "sessionTtlSeconds", "concurrency", "eagerWindowMs", "holeTimeoutMs", "template", "s3", "xmux"])],
+  ["s3", new Set(["endpoint", "region", "bucket", "pathStyle"])],
   ["masqueSettings", new Set(["host", "path", "user", "pass", "headers", "warp", "xmux"])],
   ["warp", new Set(["privateKey", "publicKey", "address"])],
   ["sniffing", new Set(["enabled", "destOverride", "domainsExcluded", "ipsExcluded", "metadataOnly", "routeOnly"])],
@@ -215,7 +218,7 @@ const knownSourceFieldsByParent = new Map<string, ReadonlySet<string>>([
 
 /** Children replaced as a whole on merge, so keys removed in the model do not survive from the source. */
 const wholesaleChildrenByParent: ReadonlyMap<string, ReadonlySet<string>> = new Map([
-  ["xdriveSettings", new Set(["template", "xmux"])],
+  ["xdriveSettings", new Set(["template", "s3", "xmux"])],
   ["masqueSettings", new Set(["headers", "xmux"])]
 ]);
 
@@ -426,6 +429,7 @@ function compileXhttp(transport: XHttpTransport): JsonObject {
     uplinkDataKey: transport.extra?.uplinkDataKey,
     uplinkChunkSize: transport.extra?.uplinkChunkSize,
     noGRPCHeader: transport.extra?.noGRPCHeader,
+    h2Params: transport.extra?.h2Params,
     xmux: transport.extra?.xmux
   });
 }
@@ -522,6 +526,12 @@ function compileXDrive(transport: XDriveTransport): JsonObject {
     eagerWindowMs: transport.eagerWindowMs,
     holeTimeoutMs: transport.holeTimeoutMs,
     template: transport.template,
+    s3: transport.s3 ? compactObject({
+      endpoint: transport.s3.endpoint,
+      region: transport.s3.region,
+      bucket: transport.s3.bucket,
+      pathStyle: transport.s3.pathStyle
+    }) : undefined,
     xmux: transport.xmux
   });
 }
@@ -750,7 +760,9 @@ function compileInbound(inbound: Inbound): JsonObject {
       dns: inbound.dns,
       userLevel: inbound.userLevel,
       autoSystemRoutingTable: inbound.autoSystemRoutingTable,
-      autoOutboundsInterface: inbound.autoOutboundsInterface
+      autoOutboundsInterface: inbound.autoOutboundsInterface,
+      autoSystemDnsToGateway: inbound.autoSystemDnsToGateway,
+      autoSystemWfpBlockLeak: inbound.autoSystemWfpBlockLeak
     });
     return compileInboundBase(inbound, settings);
   }
