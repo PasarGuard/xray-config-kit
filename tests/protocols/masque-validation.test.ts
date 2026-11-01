@@ -129,7 +129,7 @@ describe("MASQUE validation", () => {
   });
 
   it("rejects MASQUE when the selected Xray predates it", () => {
-    const built = buildXrayConfig(createProfile({ inbounds: [masque()] }), { xrayVersion: "26.7.28" });
+    const built = buildXrayConfig(createProfile({ inbounds: [masque()] }), { xrayVersion: "25.10.15" });
     expect(built.config).toEqual({});
     expect(built.issues.map((issue) => `${issue.code} ${issue.path}`)).toEqual(expect.arrayContaining([
       "XCK_COMPAT_FEATURE_UNSUPPORTED /inbounds/1/protocol", "XCK_COMPAT_FEATURE_UNSUPPORTED /inbounds/1/transport/type"]));

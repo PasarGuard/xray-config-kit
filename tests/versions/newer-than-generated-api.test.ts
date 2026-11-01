@@ -35,14 +35,14 @@ describe("newer-than-generated Xray version handling", () => {
   });
 
   it("resolves non-exact in-range versions to nearest lower generated parity with warnings", () => {
-    const inRangeVersion = "26.5.0";
+    const inRangeVersion = "26.10.25";
     const profile = createProfile({ name: "in-range-release" });
     const strict = validateStrictXrayConfig({}, { xrayVersion: inRangeVersion });
     const profileValidation = validateProfile(profile, { xrayVersion: inRangeVersion });
     const built = buildXrayConfig(profile, { xrayVersion: inRangeVersion, mode: "permissive" });
 
     expect(strict.ok).toBe(true);
-    expect(strict.release.tag).toBe("v26.4.25");
+    expect(strict.release.tag).toBe("v26.10.21");
     expect(issueCodes(strict.issues)).toContain("XCK_XRAY_PARITY_VERSION_APPROXIMATED");
     expect(profileValidation.ok).toBe(true);
     expect(issueCodes(profileValidation.issues)).toContain("XCK_XRAY_PARITY_VERSION_APPROXIMATED");

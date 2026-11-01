@@ -6,29 +6,13 @@ import { getXrayParityRelease, getXrayParityReleases } from "../../src/index.js"
 
 export const selectedGeneratedReleaseTags = [
   "v25.10.15",
-  "v26.4.25",
-  "v26.5.3",
-  "v26.6.22",
-  "v26.6.27",
-  "v26.7.11",
-  "v26.7.28",
-  "v26.9.8",
-  "v26.9.30",
-  "v26.10.17",
+  "v26.3.27",
   "v26.10.21",
   "v26.10.31"
 ] as const;
 export const selectedGeneratedVersions = [
   "25.10.15",
-  "26.4.25",
-  "26.5.3",
-  "26.6.22",
-  "26.6.27",
-  "26.7.11",
-  "26.7.28",
-  "26.9.8",
-  "26.9.30",
-  "26.10.17",
+  "26.3.27",
   "26.10.21",
   "26.10.31"
 ] as const;

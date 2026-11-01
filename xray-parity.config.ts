@@ -7,21 +7,11 @@ export default {
   },
   releases: [
     "v25.10.15",
-    "v26.4.25",
-    "v26.5.3",
-    "v26.6.22",
-    "v26.6.27",
-    "v26.7.11",
-    "v26.7.28",
-    "v26.9.8",
-    "v26.9.30",
-    "v26.10.17",
+    "v26.3.27",
     "v26.10.21",
     "latest"
   ],
-  withdrawnReleases: [
-    "v26.10.17"
-  ],
+  withdrawnReleases: [],
   outputs: {
     manifest: "src/xray-json/parity-manifest.ts",
     types: "src/xray-json/parity-types.ts",

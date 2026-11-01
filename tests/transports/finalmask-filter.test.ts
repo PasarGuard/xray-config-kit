@@ -115,13 +115,28 @@ describe("finalmask filter", () => {
     });
 
     it("rejects filter masks for releases whose loaders do not have them", () => {
-      const result = validateStrictXrayConfig(config({ tcp: [filterMask({ blockedSourceIPs: ["192.0.2.0/24"] })], udp: [filterMask({})] }), { releaseTag: "v26.10.17" });
-      expect(result.ok).toBe(false);
-      expect(summary(result.issues)).toEqual([
-        "XCK_XRAY_STRICT_UNKNOWN_FINALMASK error /inbounds/1/streamSettings/finalmask/tcp/0/type",
-        "XCK_XRAY_STRICT_UNKNOWN_FINALMASK error /inbounds/1/streamSettings/finalmask/udp/0/type"
-      ]);
-      expect(result.issues[0]?.message).toBe(`Finalmask tcp mask "filter" is not accepted by v26.10.17; it needs Xray ${firstFilterRelease.tag} or newer.`);
+      const synthetic = {
+        ...xrayParityManifest.releases[1]!,
+        tag: "v26.10.17",
+        version: "26.10.17",
+        jsonLoaders: {
+          ...xrayParityManifest.releases[1]!.jsonLoaders,
+          "infra/conf/transport_finalmask.go:tcpmaskLoader": [{ protocol: "fragment", config: "FragmentMask" }],
+          "infra/conf/transport_finalmask.go:udpmaskLoader": [{ protocol: "fragment", config: "FragmentMask" }]
+        }
+      };
+      (xrayParityManifest.releases as unknown as typeof synthetic[]).push(synthetic);
+      try {
+        const result = validateStrictXrayConfig(config({ tcp: [filterMask({ blockedSourceIPs: ["192.0.2.0/24"] })], udp: [filterMask({})] }), { releaseTag: "v26.10.17" });
+        expect(result.ok).toBe(false);
+        expect(summary(result.issues)).toEqual([
+          "XCK_XRAY_STRICT_UNKNOWN_FINALMASK error /inbounds/1/streamSettings/finalmask/tcp/0/type",
+          "XCK_XRAY_STRICT_UNKNOWN_FINALMASK error /inbounds/1/streamSettings/finalmask/udp/0/type"
+        ]);
+        expect(result.issues[0]?.message).toBe(`Finalmask tcp mask "filter" is not accepted by v26.10.17; it needs Xray ${firstFilterRelease.tag} or newer.`);
+      } finally {
+        (xrayParityManifest.releases as unknown as typeof synthetic[]).pop();
+      }
     });
 
     it("reports only the unknown finalmask key for a release without finalmask", () => {

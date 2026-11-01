@@ -75,13 +75,16 @@ describe("MASQUE and XDrive form helpers", () => {
   });
 
   it("follows the selected release for MASQUE and XDrive capabilities", () => {
-    const v26_9_30 = getInboundFormCapabilities({ xrayVersion: "26.9.30" });
-    expect(v26_9_30.transportSettingsFieldOrderByType.masque).toEqual(["host", "path", "user", "pass", "headers"]);
-    const v26_7_28 = getInboundFormCapabilities({ xrayVersion: "26.7.28" });
-    expect(v26_7_28.protocols.masque).toBeUndefined();
-    expect(v26_7_28.protocolOrder).not.toContain("masque");
-    expect(v26_7_28.transportsByProtocol.vless).toEqual(["tcp", "grpc", "xhttp", "ws", "httpupgrade", "kcp"]);
-    expect(v26_7_28.transportSettingsFieldOrderByType.masque).toEqual([]);
+    const v25_10_15 = getInboundFormCapabilities({ xrayVersion: "25.10.15" });
+    expect(v25_10_15.protocols.masque).toBeUndefined();
+    expect(v25_10_15.protocolOrder).not.toContain("masque");
+    expect(v25_10_15.transportsByProtocol.vless).toEqual(["tcp", "grpc", "xhttp", "ws", "httpupgrade", "kcp"]);
+    expect(v25_10_15.transportSettingsFieldOrderByType.masque).toEqual([]);
+
+    const v26_10_21 = getInboundFormCapabilities({ xrayVersion: "26.10.21" });
+    expect(v26_10_21.protocols.masque).toBe(true);
+    expect(v26_10_21.protocolOrder).toContain("masque");
+    expect(v26_10_21.transportsByProtocol.vless).toContain("xdrive");
   });
 
   it("shows MASQUE settings, TLS, advanced stream and sniffing for MASQUE drafts", () => {

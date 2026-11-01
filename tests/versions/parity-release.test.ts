@@ -10,11 +10,12 @@ function versionAfter(version: string): string {
 describe("xray parity release selection", () => {
   it("selects exact and nearest lower selected releases", () => {
     expect(getXrayParityRelease({ xrayVersion: "25.10.15" }).tag).toBe("v25.10.15");
-    expect(getXrayParityRelease({ xrayVersion: "26.4.25" }).tag).toBe("v26.4.25");
-    expect(getXrayParityRelease({ xrayVersion: "26.5.3" }).tag).toBe("v26.5.3");
+    expect(getXrayParityRelease({ xrayVersion: "26.3.27" }).tag).toBe("v26.3.27");
+    expect(getXrayParityRelease({ xrayVersion: "26.10.21" }).tag).toBe("v26.10.21");
+    expect(getXrayParityRelease({ xrayVersion: "26.10.31" }).tag).toBe("v26.10.31");
     expect(resolveXrayParityRelease({ xrayVersion: "26.5.0" })).toMatchObject({
       ok: true,
-      release: { tag: "v26.4.25" },
+      release: { tag: "v26.3.27" },
       issue: { code: "XCK_XRAY_PARITY_VERSION_APPROXIMATED", severity: "warning" }
     });
   });

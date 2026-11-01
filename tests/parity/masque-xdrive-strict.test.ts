@@ -76,7 +76,7 @@ describe("strict MASQUE and XDrive JSON", () => {
   });
 
   it("rejects MASQUE and XDrive before they existed", () => {
-    const result = validateStrictXrayConfig(config, { releaseTag: "v26.7.28" });
+    const result = validateStrictXrayConfig(config, { releaseTag: "v25.10.15" });
     expect(result.ok).toBe(false);
     expect(summary(result.issues)).toEqual(expect.arrayContaining([
       "XCK_XRAY_STRICT_UNKNOWN_INBOUND_PROTOCOL error /inbounds/1/protocol",
@@ -84,20 +84,6 @@ describe("strict MASQUE and XDrive JSON", () => {
       "XCK_XRAY_STRICT_UNKNOWN_FIELD error /inbounds/2/streamSettings/xdriveSettings",
       "XCK_XRAY_STRICT_UNKNOWN_OUTBOUND_PROTOCOL error /outbounds/1/protocol"
     ]));
-  });
-
-  it("keeps masqueSettings.warp a strict error on v26.9.30", () => {
-    const result = validateStrictXrayConfig(config, { releaseTag: "v26.9.30" });
-    expect(summary(result.issues)).toEqual(["XCK_XRAY_STRICT_UNKNOWN_FIELD error /outbounds/1/streamSettings/masqueSettings/warp"]);
-  });
-
-  it("accepts xdriveSettings.xmux only from the release that reads it", () => {
-    const inbound = config.inbounds[1]!;
-    const xmux = { maxConcurrency: "16-32", hMaxReusableSecs: "1800-3000" };
-    const withXmux = { inbounds: [{ ...inbound, streamSettings: { ...inbound.streamSettings, xdriveSettings: { ...inbound.streamSettings.xdriveSettings, xmux } } }] };
-    expect(validateStrictXrayConfig(withXmux, { releaseTag: latestGeneratedRelease.tag }).issues).toEqual([]);
-    expect(summary(validateStrictXrayConfig(withXmux, { releaseTag: "v26.10.17" }).issues))
-      .toEqual(["XCK_XRAY_STRICT_UNKNOWN_FIELD error /inbounds/1/streamSettings/xdriveSettings/xmux"]);
   });
 
   it("accepts xdriveSettings.s3 only from the release that reads it", () => {
