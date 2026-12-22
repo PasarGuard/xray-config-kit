@@ -9,7 +9,7 @@ const xdriveTransport = { type: "xdrive", service: "local", remoteFolder: "/var/
 
 const xdriveRows = (issues: Issue[]) => issues.map((issue) => `${issue.severity} ${issue.code} ${issue.path}`).filter((row) => row.includes("XDRIVE"));
 const inboundRows = (inbound: Inbound) => xdriveRows(validateInboundDraft(inbound));
-const outboundRows = (outbound: Outbound) => xdriveRows(validateOutboundDraft(outbound));
+const outboundRows = (outbound: Outbound) => xdriveRows(validateOutboundDraft(outbound, { xrayVersion: "26.11.9" }));
 
 const vlessInbound = (overrides: Partial<VlessInbound> = {}): Inbound => ({
   kind: "inbound",
@@ -156,7 +156,7 @@ describe("XDrive VLESS rules (Xray validateXDrive)", () => {
       expect(outboundRows(outbound(flat, { enabled: true, xudpConcurrency: -1 }))).toEqual(["error XCK_SEMANTIC_XDRIVE_MUX_REQUIRED /mux/xudpConcurrency"]);
       expect(outboundRows(outbound(flat, { enabled: true, xudpProxyUDP443: "skip" }))).toEqual(["error XCK_SEMANTIC_XDRIVE_MUX_REQUIRED /mux/xudpProxyUDP443"]);
       expect(outboundRows(outbound(vnext({}), undefined))).toEqual(["error XCK_SEMANTIC_XDRIVE_MUX_REQUIRED /mux"]);
-      expect(validateOutboundDraft(outbound(flat, undefined)).find((issue) => issue.code === "XCK_SEMANTIC_XDRIVE_MUX_REQUIRED")?.message)
+      expect(validateOutboundDraft(outbound(flat, undefined), { xrayVersion: "26.11.9" }).find((issue) => issue.code === "XCK_SEMANTIC_XDRIVE_MUX_REQUIRED")?.message)
         .toBe('The xdrive transport needs "mux" enabled, with no negative "concurrency" or "xudpConcurrency" and no "xudpProxyUDP443": "skip".');
     });
 

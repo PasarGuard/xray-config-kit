@@ -9,8 +9,8 @@ describe("xray parity generator config", () => {
 
     expect(xrayParityManifest.source.config).toBe("xray-parity.config.ts");
     expect(generatedReleaseInputs).toEqual(configuredReleases);
-    expect(xrayParityManifest.source.selectedTags).toEqual(["v25.10.15", "v26.3.27", "v26.10.21"]);
-    expect(xrayParityManifest.source.tags).toEqual(["v25.10.15", "v26.3.27", "v26.10.21", "v26.10.31"]);
+    expect(xrayParityManifest.source.selectedTags).toEqual(["v25.10.15", "v26.3.27", "v26.10.21", "v26.10.31", "v26.11.9"]);
+    expect(xrayParityManifest.source.tags).toEqual(["v25.10.15", "v26.3.27", "v26.10.21", "v26.10.31", "v26.11.9", "v26.12.22"]);
     expect(parityConfig.withdrawnReleases).toEqual([]);
     expect(xrayParityManifest.source.withdrawnTags).toEqual([]);
     expect(parityConfig.outputs).toEqual({

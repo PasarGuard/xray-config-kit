@@ -8,14 +8,18 @@ export const selectedGeneratedReleaseTags = [
   "v25.10.15",
   "v26.3.27",
   "v26.10.21",
-  "v26.10.31"
+  "v26.10.31",
+  "v26.11.9",
+  "v26.12.22"
 ] as const;
 export const selectedGeneratedVersions = [
   "25.10.15",
   "26.3.27",
   "26.10.21",
-  "26.10.31"
+  "26.10.31",
+  "26.11.9",
+  "26.12.22"
 ] as const;
 export const selectedGeneratedReleases = getXrayParityReleases();
 export const oldestGeneratedRelease = selectedGeneratedReleases[0]!;
-export const latestGeneratedRelease = getXrayParityRelease({ releaseTag: "v26.10.31" });
+export const latestGeneratedRelease = getXrayParityRelease({ releaseTag: "v26.12.22" });

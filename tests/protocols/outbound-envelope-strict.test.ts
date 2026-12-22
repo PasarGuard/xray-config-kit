@@ -24,7 +24,7 @@ describe("xray outbound envelope strict parity", () => {
           targetStrategy: "UseIP"
         }
       ]
-    }, { releaseTag: latestGeneratedRelease.tag });
+    }, { releaseTag: "v26.11.9" });
 
     expect(result.ok, result.issues.map((issue) => issue.message).join("; ")).toBe(true);
   });
@@ -44,7 +44,7 @@ describe("xray outbound envelope strict parity", () => {
           }
         }
       ]
-    }, { releaseTag: latestGeneratedRelease.tag });
+    }, { releaseTag: "v26.11.9" });
 
     expect(result.ok).toBe(false);
     expect(result.issues.map((issue) => issue.path)).toEqual(expect.arrayContaining([

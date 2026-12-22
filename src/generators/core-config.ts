@@ -115,7 +115,7 @@ export const defaultXrayConfig = JSON.stringify(
       }
     },
     log: {
-      loglevel: "info"
+      logLevel: "info"
     },
     inbounds: [
       {
@@ -135,7 +135,8 @@ export const defaultXrayConfig = JSON.stringify(
         tag: "DIRECT"
       },
       {
-        protocol: "blackhole",
+        protocol: "freedom",
+        settings: { firewall: [{ action: "block", delay: 0, logLevel: "none" }] },
         tag: "BLOCK"
       }
     ],

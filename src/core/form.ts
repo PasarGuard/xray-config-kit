@@ -933,7 +933,7 @@ export function getOutboundFieldVisibility(draft: Outbound, capabilities: Outbou
     streamSettings: capabilities.envelopeFields.streamSettings === true,
     // Mux stays hidden by default for MASQUE outbounds: Xray releases before v26.10.17 refuse it and v26.10.17 was withdrawn
     // (XCK_SEMANTIC_MASQUE_MUX_UNSUPPORTED warns and names the release to install).
-    mux: capabilities.envelopeFields.mux === true && draft.protocol !== "masque",
+    mux: capabilities.muxFields.maxInnerConns ? ["vmess", "vless"].includes(draft.protocol) : capabilities.envelopeFields.mux === true && draft.protocol !== "masque",
     proxySettings: capabilities.envelopeFields.proxySettings === true,
     raw: true
   };

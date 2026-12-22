@@ -1,3 +1,4 @@
+import { validateNativeSettings } from "../core/native-settings.js";
 import { makeIssue } from "../core/issues.js";
 import { escapePointerSegment, isJsonObject } from "../core/json.js";
 import type { Issue, IssueCategory, IssueSeverity, JsonObject, JsonValue, ValidationMode, XrayConfig } from "../core/types.js";
@@ -491,6 +492,7 @@ export function validateStrictXrayConfig(input: unknown, options: StrictXrayVali
     };
   }
 
+  if (release.structs.MultiplexConfig) issues.push(...validateNativeSettings(input));
   const topLevelAllowed = new Set(release.topLevelKeys);
   validateKnownFields(input, topLevelAllowed, "/", "top-level config", issues, mode);
 

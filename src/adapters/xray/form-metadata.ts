@@ -82,7 +82,7 @@ export function getGeneratedOutboundFormMetadata(options: VersionOptions = {}): 
     protocols: release.outboundProtocols,
     envelopeFields: structFields(release.structs, "OutboundDetourConfig"),
     streamFields: release.streamFields,
-    muxFields: structFields(release.structs, "MuxConfig"),
+    muxFields: structFields(release.structs, release.structs.MultiplexConfig ? "MultiplexConfig" : "MuxConfig"),
     proxySettingsFields: structFields(release.structs, "ProxyConfig"),
     settingsFieldsByProtocol
   };

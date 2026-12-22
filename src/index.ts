@@ -1,3 +1,4 @@
+export { upgradeXrayConfig } from "./core/upgrade.js";
 export {
   createProfile,
   normalizeProfile,

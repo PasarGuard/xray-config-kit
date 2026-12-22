@@ -403,6 +403,8 @@ function capabilityMatrix(release: ReleaseManifest): Record<string, {
     }
   }
   for (const notice of release.removedFeatures) {
+    // Removal of a nested syntax does not remove its protocol.
+    if (/outbound "settings\.(vnext|servers)"/.test(notice.feature)) continue;
     for (const key of notice.keys) {
       matrix[key] = {
         supported: false,

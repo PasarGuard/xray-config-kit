@@ -55,13 +55,13 @@ describe("xray app section field parity", () => {
         levels: {},
         system: {}
       }
-    }, { releaseTag: latestGeneratedRelease.tag });
+    }, { releaseTag: "v26.10.31" });
 
     expect(result.ok, result.issues.map((issue) => `${issue.path}: ${issue.message}`).join("; ")).toBe(true);
   });
 
   it("rejects unknown fields on every object-shaped app section captured from Config", () => {
-    const release = getXrayParityRelease({ releaseTag: latestGeneratedRelease.tag });
+    const release = getXrayParityRelease({ releaseTag: "v26.10.31" });
     const configFields = release.structs.Config ?? [];
     const objectSections = configFields.filter((field) => {
       const name = structName(field.type);

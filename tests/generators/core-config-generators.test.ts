@@ -34,7 +34,7 @@ describe("core config generators", () => {
         }
       },
       log: {
-        loglevel: "info"
+        logLevel: "info"
       },
       inbounds: [
         {
@@ -54,7 +54,7 @@ describe("core config generators", () => {
           tag: "DIRECT"
         },
         {
-          protocol: "blackhole",
+          protocol: "freedom", settings: { firewall: [{ action: "block", delay: 0, logLevel: "none" }] },
           tag: "BLOCK"
         }
       ],

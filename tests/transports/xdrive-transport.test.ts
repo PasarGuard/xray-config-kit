@@ -149,6 +149,6 @@ describe("XDrive transport model", () => {
     // The tag stays the same so the edited outbound is merged with its kept source (a tag change skips the merge).
     const built = editOutboundAndBuild(raw, (outbound) => ({ ...outbound, settings: { ...outboundSettings, port: 8443 } }) as Outbound);
     expect(built.issues.filter((issue) => issue.severity === "error")).toEqual([]);
-    expect(built.config.outbounds).toEqual([{ tag: "drive-out", protocol: "vless", settings: { ...outboundSettings, port: 8443 }, streamSettings, mux }]);
+    expect(built.config.outbounds).toEqual([{ tag: "drive-out", protocol: "vless", settings: { ...outboundSettings, port: 8443, multiplex: { maxInnerConns: 128, xudpMaxInnerConns: 0, xudpProxyUDP443: "reject" } }, streamSettings }]);
   });
 });

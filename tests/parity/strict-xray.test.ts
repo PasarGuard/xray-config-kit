@@ -6,8 +6,7 @@ import { latestGeneratedRelease } from "../helpers/xray-releases.js";
 describe("strict xray json validation", () => {
   it("accepts Xray-native sections and loader protocols from the selected release", () => {
     const result = validateStrictXrayConfig({
-      log: { loglevel: "warning" },
-      reverse: { bridges: [], portals: [] },
+      log: { logLevel: "warning" },
       transport: {},
       inbounds: [
         {

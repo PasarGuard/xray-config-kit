@@ -31,3 +31,7 @@ bun test
 - `@pasarguard/xray-config-kit/node`
 
 Use the root export in frontend code. Use `/node` only in backend code.
+
+### Xray v26.12.22
+
+Version 0.5.0 targets v26.12.22 by default. Pass `xrayVersion: "26.11.9"` to compile for the preceding release. Use `upgradeXrayConfig(json)` to preview flat outbound settings, native VLESS/VMess multiplex and Freedom firewall rules. Check the returned issues before saving. Split multiple legacy endpoints manually and replace top-level reverse with VLESS reverse settings. TURN is client-only. XMC peers must use compatible protocol and padding settings.

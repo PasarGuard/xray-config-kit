@@ -591,6 +591,7 @@ export const tunInboundSchema = z.object({
   autoSystemRoutingTable: z.array(z.string()).optional(),
   autoOutboundsInterface: z.string().optional(),
   autoSystemDnsToGateway: z.boolean().optional(),
+  guid: z.string().optional(),
   autoSystemWfpBlockLeak: z.array(z.string()).optional(),
   raw: z.array(rawPatchSchema).optional()
 }).strict();

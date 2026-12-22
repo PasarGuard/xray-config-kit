@@ -735,6 +735,7 @@ function parseInbound(raw: JsonObject, index: number, issues: Issue[]): Inbound 
       autoSystemRoutingTable: asStringArray(settings.autoSystemRoutingTable),
       autoOutboundsInterface: asString(settings.autoOutboundsInterface),
       autoSystemDnsToGateway: typeof settings.autoSystemDnsToGateway === "boolean" ? settings.autoSystemDnsToGateway : undefined,
+      guid: asString(settings.guid),
       autoSystemWfpBlockLeak: asStringArray(settings.autoSystemWfpBlockLeak)
     };
   }

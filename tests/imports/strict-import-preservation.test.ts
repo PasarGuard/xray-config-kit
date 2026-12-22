@@ -370,7 +370,7 @@ describe("xray import preservation vs strict parity", () => {
     expect(changed.config.outbounds?.[0]?.streamSettings?.customStreamField).toEqual("keep");
     expect(changed.config.outbounds?.[0]?.streamSettings?.tlsSettings?.customTlsField).toEqual("keep");
     expect(changed.config.outbounds?.[0]?.proxySettings?.customProxyField).toEqual("keep");
-    expect(changed.config.outbounds?.[0]?.mux?.customMuxField).toEqual("keep");
+    expect(changed.config.outbounds?.[0]?.mux).toBeUndefined();
 
     expect(changed.config.routing).not.toHaveProperty("domainStrategy");
     expect(changed.config.routing?.rules?.[0]).not.toHaveProperty("port");
@@ -545,7 +545,7 @@ describe("xray import preservation vs strict parity", () => {
     expect(vless?.streamSettings?.xhttpSettings?.path).toBe("/xhttp-vless");
 
     expect(block?.tag).toBe("block");
-    expect(block?.settings?.response).toEqual({ type: "http" });
+    expect(block?.settings?.firewall).toMatchObject([{ action: "block", reply: { type: "http" } }]);
     expect(direct?.tag).toBe("direct");
     expect(direct?.settings?.domainStrategy).toBe("AsIs");
   });

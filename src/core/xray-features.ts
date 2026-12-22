@@ -11,6 +11,7 @@ export { firstAvailableRelease } from "../xray-json/parity.js";
 
 export type XrayRuleFeatures = {
   /** XDriveConfig.xmux: XDrive reads xmux (with Xray's maxConnections and maxConcurrency conflict check). */
+  readonly nativeMultiplex: boolean;
   readonly xdriveXmux: boolean;
   /**
    * XDrive over h3 (TLS alpn exactly ["h3"]) and its finalmask rules. Xray added it in the same release as
@@ -34,7 +35,7 @@ export function hasFinalmaskType(release: XrayParityRelease, type: string): bool
 export function xrayRuleFeatures(release: XrayParityRelease): XrayRuleFeatures {
   const xdriveXmux = hasStructField(release, "XDriveConfig", "xmux");
   const xdriveS3 = hasStructField(release, "XDriveConfig", "s3");
-  return { xdriveXmux, xdriveH3: xdriveXmux, xdriveS3, finalmaskFilter: hasFinalmaskType(release, "filter") };
+  return { nativeMultiplex: !!release.structs.MultiplexConfig, xdriveXmux, xdriveH3: xdriveXmux, xdriveS3, finalmaskFilter: hasFinalmaskType(release, "filter") };
 }
 
 /**

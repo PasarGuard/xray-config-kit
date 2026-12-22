@@ -915,7 +915,7 @@ function xdriveMuxIssues(mux: unknown, path: string): Issue[] {
 }
 
 /** Mirrors the outbound half of Xray's validateXDrive: VLESS only, with encryption, no flow or testpre, and mux unless reverse. */
-function xdriveOutboundIssues(outbound: Exclude<Outbound, { protocol: "unmanaged" }>, base: string, stream: JsonObject | undefined): Issue[] {
+function xdriveOutboundIssues(native: boolean, outbound: Exclude<Outbound, { protocol: "unmanaged" }>, base: string, stream: JsonObject | undefined): Issue[] {
   if (outbound.protocol !== "vless") return [xdriveProtocolIssue(`${base}/streamSettings/${transportKey(stream)}`)];
   const settings = (outbound.settings ?? {}) as JsonObject;
   const found = vlessOutboundAccount(settings, base);
@@ -937,7 +937,7 @@ function xdriveOutboundIssues(outbound: Exclude<Outbound, { protocol: "unmanaged
 
   // VLESS reverse (read only from the flat shape) opens its own mux.
   const hasReverse = found?.flat === true && settings.reverse !== undefined && settings.reverse !== null;
-  if (!hasReverse) issues.push(...xdriveMuxIssues(outbound.mux, `${base}/mux`));
+  if (!native && !hasReverse) issues.push(...xdriveMuxIssues(outbound.mux, `${base}/mux`));
 
   const testpre = found?.account.testpre;
   if (found && testpre !== undefined && testpre !== null && testpre !== 0) {
@@ -1003,7 +1003,7 @@ export function outboundTransportIssues(outbound: Outbound, outboundIndex: numbe
   const xdriveSelected = transportName(stream) === "xdrive";
   if (isJsonObject(xdriveSettings)) issues.push(...xdriveSettingsIssues(xdriveSettings, xdrivePath, xdriveSelected, features));
   else if (xdriveSelected) issues.push(...xdriveSettingsIssues({}, xdrivePath, true, features));
-  if (xdriveSelected) issues.push(...xdriveOutboundIssues(outbound, base, stream));
+  if (xdriveSelected) issues.push(...xdriveOutboundIssues(features.nativeMultiplex, outbound, base, stream));
   if (xdriveSelected && features.xdriveH3) issues.push(...xdriveOutboundH3Issues(stream, base));
 
   return issues;

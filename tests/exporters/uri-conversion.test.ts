@@ -34,19 +34,11 @@ describe("client URI and Xray outbound conversion", () => {
       protocol: "vless",
       tag: "alice",
       settings: {
-        vnext: [
-          {
-            address: "edge.example.com",
-            port: 443,
-            users: [
-              {
-                id: uuid,
-                encryption: "none",
-                flow: "xtls-rprx-vision"
-              }
-            ]
-          }
-        ]
+        address: "edge.example.com",
+        port: 443,
+        id: uuid,
+        encryption: "none",
+        flow: "xtls-rprx-vision"
       },
       streamSettings: {
         network: "ws",
@@ -78,19 +70,10 @@ describe("client URI and Xray outbound conversion", () => {
       protocol: "vmess",
       tag: "bob",
       settings: {
-        vnext: [
-          {
-            address: "edge.example.com",
-            port: 8443,
-            users: [
-              {
-                id: "22222222-2222-4222-8222-222222222222",
-                alterId: 0,
-                security: "auto"
-              }
-            ]
-          }
-        ]
+        address: "edge.example.com",
+        port: 8443,
+        id: "22222222-2222-4222-8222-222222222222",
+        security: "auto"
       },
       streamSettings: {
         network: "ws",
@@ -140,14 +123,10 @@ describe("client URI and Xray outbound conversion", () => {
       protocol: "shadowsocks",
       tag: "erin",
       settings: {
-        servers: [
-          {
-            address: "ss.example.com",
-            port: 8388,
-            method: "2022-blake3-aes-256-gcm",
-            password: "server-password:client-password"
-          }
-        ]
+        address: "ss.example.com",
+        port: 8388,
+        method: "2022-blake3-aes-256-gcm",
+        password: "server-password:client-password"
       },
       streamSettings: {
         network: "ws",

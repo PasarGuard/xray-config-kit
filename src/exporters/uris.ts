@@ -494,19 +494,10 @@ function parseVmess(uri: string, options: UriToXrayJsonOptions): JsonObject {
   const port = typeof payload.port === "number" ? payload.port : parseInteger(asString(payload.port), "VMess URI");
   const streamSettings = streamSettingsFromLink("vmess", new URLSearchParams(), payload);
   return outboundBase("vmess", tagFromRemark("vmess", asString(payload.ps) ?? remark, options), {
-    vnext: [
-      {
-        address,
-        port,
-        users: [
-          compactObject({
-            id,
-            alterId: typeof payload.aid === "number" ? payload.aid : parseOptionalInteger(asString(payload.aid)) ?? 0,
-            security: asString(payload.scy) ?? asString(payload.security) ?? "auto"
-          })
-        ]
-      }
-    ]
+    address,
+    port,
+    id,
+    security: asString(payload.scy) ?? asString(payload.security) ?? "auto"
   }, streamSettings);
 }
 
@@ -518,19 +509,11 @@ function parseVless(uri: string, options: UriToXrayJsonOptions): JsonObject {
   const params = paramsFromQuery(split.query);
   const streamSettings = streamSettingsFromLink("vless", params);
   return outboundBase("vless", tagFromRemark("vless", split.remark, options), {
-    vnext: [
-      {
-        address: cleanHostname(url.hostname),
-        port: parseInteger(url.port, "VLESS URI"),
-        users: [
-          compactObject({
-            id,
-            encryption: param(params, "encryption") ?? "none",
-            flow: param(params, "flow")
-          })
-        ]
-      }
-    ]
+    address: cleanHostname(url.hostname),
+    port: parseInteger(url.port, "VLESS URI"),
+    id,
+    encryption: param(params, "encryption") ?? "none",
+    flow: param(params, "flow")
   }, streamSettings);
 }
 
@@ -542,14 +525,9 @@ function parseTrojan(uri: string, options: UriToXrayJsonOptions): JsonObject {
   const params = paramsFromQuery(split.query);
   const streamSettings = streamSettingsFromLink("trojan", params);
   return outboundBase("trojan", tagFromRemark("trojan", split.remark, options), {
-    servers: [
-      compactObject({
-        address: cleanHostname(url.hostname),
-        port: parseInteger(url.port, "Trojan URI"),
-        password,
-        flow: param(params, "flow")
-      })
-    ]
+    address: cleanHostname(url.hostname),
+    port: parseInteger(url.port, "Trojan URI"),
+    password,
   }, streamSettings);
 }
 
@@ -583,14 +561,10 @@ function parseShadowsocks(uri: string, options: UriToXrayJsonOptions): JsonObjec
 
   const streamSettings = split.query ? streamSettingsFromLink("shadowsocks", params) : undefined;
   return outboundBase("shadowsocks", tagFromRemark("shadowsocks", split.remark, options), {
-    servers: [
-      {
-        address: endpoint.address,
-        port: endpoint.port,
-        method: userInfo.method,
-        password: userInfo.password
-      }
-    ]
+    address: endpoint.address,
+    port: endpoint.port,
+    method: userInfo.method,
+    password: userInfo.password
   }, streamSettings);
 }
 
@@ -686,6 +660,9 @@ export function generateXrayConfigFromUri(uri: string, options: UriToXrayJsonOpt
 
 function firstVnext(outbound: JsonObject, options: XrayJsonToUriOptions): { address: string; port: number; user: JsonObject } {
   const settings = isJsonObject(outbound.settings) ? outbound.settings : {};
+  if (settings.address !== undefined && !options.serverIndex && !options.userIndex) {
+    return { ...endpointFromServer(settings, options, "Proxy"), user: settings };
+  }
   const vnext = asObjectArray(settings.vnext)[options.serverIndex ?? 0];
   if (!vnext) throw new Error(`${outbound.protocol ?? "Outbound"} JSON requires settings.vnext.`);
   const user = asObjectArray(vnext.users)[options.userIndex ?? 0];
@@ -697,6 +674,7 @@ function firstVnext(outbound: JsonObject, options: XrayJsonToUriOptions): { addr
 
 function firstServer(outbound: JsonObject, options: XrayJsonToUriOptions): JsonObject {
   const settings = isJsonObject(outbound.settings) ? outbound.settings : {};
+  if (settings.address !== undefined && !options.serverIndex) return settings;
   const server = asObjectArray(settings.servers)[options.serverIndex ?? 0];
   if (!server) throw new Error(`${outbound.protocol ?? "Outbound"} JSON requires settings.servers.`);
   return server;

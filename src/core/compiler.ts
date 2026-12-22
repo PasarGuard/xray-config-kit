@@ -1,3 +1,6 @@
+import { validateNativeSettings } from "./native-settings.js";
+import { upgradeXrayConfig } from "./upgrade.js";
+import { parityReleaseFor } from "./xray-features.js";
 import { getXrayAdapter } from "../adapters/xray/registry.js";
 import { analyzeProfile } from "../analyze/index.js";
 import { applyRawPatch, cloneJson, isJsonObject, mergeTopLevel } from "./json.js";
@@ -127,10 +130,14 @@ const knownSourceFieldsByParent = new Map<string, ReadonlySet<string>>([
     "level",
     "email",
     "servers",
+    "multiplex",
+    "firewall",
+    "guid",
     "vnext",
     "response",
     "redirect"
   ])],
+  ["multiplex", new Set(["maxInnerConns","xudpMaxInnerConns","maxReuseTimes","xudpMaxReuseTimes","xudpProxyUDP443"])],
   ["vnext", new Set(["address", "port", "users"])],
   ["servers", new Set(["address", "port", "domains", "expectedIPs", "skipFallback", "queryStrategy", "tag", "password", "method", "level", "email", "flow", "uot", "uotVersion", "ivCheck", "users"])],
   ["users", new Set(["id", "alterId", "security", "encryption", "flow", "password", "method", "level", "email", "experiments"])],
@@ -762,6 +769,7 @@ function compileInbound(inbound: Inbound): JsonObject {
       autoSystemRoutingTable: inbound.autoSystemRoutingTable,
       autoOutboundsInterface: inbound.autoOutboundsInterface,
       autoSystemDnsToGateway: inbound.autoSystemDnsToGateway,
+      guid: inbound.guid,
       autoSystemWfpBlockLeak: inbound.autoSystemWfpBlockLeak
     });
     return compileInboundBase(inbound, settings);
@@ -971,6 +979,11 @@ export function buildXrayConfig(profileInput: Profile, options: BuildOptions = {
     };
   }
 
+  if (parityReleaseFor(options.xrayVersion).structs.MultiplexConfig) {
+    const upgraded = upgradeXrayConfig(config);
+    issues.push(...upgraded.issues, ...validateNativeSettings(upgraded.config));
+    config = strict && hasErrors(issues) ? {} : upgraded.config as XrayConfig;
+  }
   return {
     config,
     normalized,

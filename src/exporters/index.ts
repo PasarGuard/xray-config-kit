@@ -345,20 +345,12 @@ function compileClientOutbound(inbound: Exclude<Inbound, { protocol: "unmanaged"
       tag: outboundTag(inbound, client),
       protocol: "vmess",
       settings: {
-        vnext: [
-          {
-            address,
-            port,
-            users: [
-              {
-                id: client.id,
-                security: client.security ?? "auto",
-                email: client.email,
-                level: client.level
-              }
-            ]
-          }
-        ]
+        address,
+        port,
+        id: client.id,
+        security: client.security ?? "auto",
+        email: client.email,
+        level: client.level
       },
       streamSettings: compileClientStream(inbound.transport, inbound.security)
     };
@@ -369,20 +361,12 @@ function compileClientOutbound(inbound: Exclude<Inbound, { protocol: "unmanaged"
       tag: outboundTag(inbound, client),
       protocol: "vless",
       settings: {
-        vnext: [
-          {
-            address,
-            port,
-            users: [
-              {
-                id: client.id,
-                encryption: "none",
-                flow: client.flow,
-                level: client.level
-              }
-            ]
-          }
-        ]
+        address,
+        port,
+        id: client.id,
+        encryption: "none",
+        flow: client.flow,
+        level: client.level
       },
       streamSettings: compileClientStream(inbound.transport, inbound.security)
     };
@@ -393,15 +377,11 @@ function compileClientOutbound(inbound: Exclude<Inbound, { protocol: "unmanaged"
       tag: outboundTag(inbound, client),
       protocol: "trojan",
       settings: {
-        servers: [
-          {
-            address,
-            port,
-            password: client.password,
-            email: client.email,
-            level: client.level
-          }
-        ]
+        address,
+        port,
+        password: client.password,
+        email: client.email,
+        level: client.level
       },
       streamSettings: compileClientStream(inbound.transport, inbound.security)
     };
@@ -414,16 +394,12 @@ function compileClientOutbound(inbound: Exclude<Inbound, { protocol: "unmanaged"
       tag: outboundTag(inbound, client),
       protocol: "shadowsocks",
       settings: {
-        servers: [
-          {
-            address,
-            port,
-            method,
-            password: shadowsocksClientPassword(inbound, client),
-            email: client.email,
-            level: client.level
-          }
-        ]
+        address,
+        port,
+        method,
+        password: shadowsocksClientPassword(inbound, client),
+        email: client.email,
+        level: client.level
       }
     };
     if (inbound.transport && inbound.security) {

@@ -3,9 +3,9 @@ import { getXrayParityRelease, validateStrictXrayConfig } from "../../src/index.
 import { latestGeneratedRelease } from "../helpers/xray-releases.js";
 
 describe("xray top-level app sections", () => {
-  it("accepts every top-level key declared by xray-core Config", () => {
+  it("accepts active top-level keys and rejects the legacy reverse placeholder", () => {
     const release = getXrayParityRelease({ releaseTag: latestGeneratedRelease.tag });
-    const config = Object.fromEntries(release.topLevelKeys.map((key) => {
+    const config = Object.fromEntries(release.topLevelKeys.filter(key => key !== "reverse").map((key) => {
       if (key === "inbounds" || key === "outbounds") return [key, []];
       return [key, {}];
     }));
@@ -13,5 +13,6 @@ describe("xray top-level app sections", () => {
     const result = validateStrictXrayConfig(config, { releaseTag: release.tag });
 
     expect(result.ok, result.issues.map((issue) => `${issue.path}: ${issue.message}`).join("; ")).toBe(true);
+    expect(validateStrictXrayConfig({ reverse: {} }).ok).toBe(false);
   });
 });

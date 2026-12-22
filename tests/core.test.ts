@@ -658,7 +658,7 @@ describe("@pasarguard/xray-config-kit core", () => {
       includeDefaultPolicy: false,
       outbounds: [direct, block]
     });
-    const built = buildXrayConfig(profile, { xrayVersion: latestGeneratedRelease.version });
+    const built = buildXrayConfig(profile, { xrayVersion: "26.11.9" });
 
     expect(built.issues.filter((issue) => issue.severity === "error")).toEqual([]);
     expect(built.config.outbounds?.[0]).toMatchObject({

@@ -576,6 +576,7 @@ export type TunInbound = {
   readonly autoSystemRoutingTable?: string[];
   readonly autoOutboundsInterface?: string;
   readonly autoSystemDnsToGateway?: boolean;
+  readonly guid?: string;
   readonly autoSystemWfpBlockLeak?: string[];
   readonly raw?: RawPatch[];
 };
@@ -679,7 +680,25 @@ export type Dns = {
 };
 
 // Freedom outbound settings based on Xray parity FreedomConfig
+export type MultiplexSettings = {
+  readonly maxInnerConns?: number;
+  readonly xudpMaxInnerConns?: number;
+  readonly maxReuseTimes?: number;
+  readonly xudpMaxReuseTimes?: number;
+  readonly xudpProxyUDP443?: "reject" | "allow" | "skip";
+};
+export type FirewallRule = {
+  readonly action: "allow" | "block";
+  readonly network?: string | readonly string[];
+  readonly port?: string | number;
+  readonly ip?: readonly string[];
+  readonly delay?: number | string;
+  readonly logLevel?: string;
+  readonly reply?: { readonly type: "none" | "http" | "custom"; readonly customResponseData?: string };
+};
 export type FreedomOutboundSettings = {
+  readonly firewall?: readonly FirewallRule[];
+  readonly finalRules?: readonly JsonObject[];
   readonly domainStrategy?: string;
   readonly targetStrategy?: string;
   readonly redirect?: string;
@@ -749,6 +768,7 @@ export type VmessOutboundSettings = {
   readonly id?: string;
   readonly security?: string;
   readonly experiments?: string;
+  readonly multiplex?: MultiplexSettings;
   readonly vnext?: readonly JsonObject[];
 };
 
@@ -763,6 +783,7 @@ export type VlessOutboundSettings = {
   readonly seed?: string;
   readonly encryption?: string;
   readonly reverse?: JsonObject;
+  readonly multiplex?: MultiplexSettings;
   readonly vnext?: readonly JsonObject[];
 };
 

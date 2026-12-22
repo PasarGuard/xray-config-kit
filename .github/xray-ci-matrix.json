@@ -11,6 +11,12 @@
     },
     {
       "xray-release": "v26.10.31"
+    },
+    {
+      "xray-release": "v26.11.9"
+    },
+    {
+      "xray-release": "v26.12.22"
     }
   ]
 }
